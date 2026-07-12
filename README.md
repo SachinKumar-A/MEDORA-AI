@@ -2,9 +2,9 @@
 
 # 🩺 MEDORA AI
 
-### Smart Medical Intelligence Platform — Hybrid Cloud + On-Device Healthcare AI
+### An AI Learning & Support Platform for Medical Students and Doctors
 
-*One platform · Two AI systems · Three role-based portals*
+*Learn from real cases. Support real decisions. Works online and offline.*
 
 Built for the **Qualcomm Edge AI Developer Hackathon**
 
@@ -17,252 +17,175 @@ Built for the **Qualcomm Edge AI Developer Hackathon**
 
 ---
 
-## 📌 Overview
+## 📌 What is MEDORA AI?
 
-**MEDORA AI** is a unified medical-intelligence platform that connects **doctors, patients, and medical students** in a single ecosystem powered by a **hybrid AI engine**. It ranks emergencies by true clinical intensity, explains medical reports in plain language, turns real hospital cases into study material, and keeps working **even without an internet connection** by routing to on-device models.
+**MEDORA AI helps medical students learn from real hospital cases, and helps doctors make faster, safer decisions.**
 
-The core idea: **care should never stop for a network outage.** MEDORA delivers frontier-model accuracy when online, and falls back to on-device edge models (Gemma 3n / Llama on Snapdragon) when offline — automatically, with no change in the user experience.
+It has three logins — **Student**, **Doctor**, and **Patient** — each with its own AI tools. The platform uses AI both from the **cloud** (when online) and **on the device itself** (when offline), so it keeps working even with no internet.
 
----
+Two simple ideas drive the whole project:
 
-## 🧠 The Two AI Systems
-
-Every AI request is auto-routed by **task type**, with **automatic failover** so a single provider outage never breaks the app.
-
-### System 1 — Cloud AI (online, high accuracy)
-| Model | Role |
-|-------|------|
-| **Claude Sonnet 4** | Deep clinical report analysis, triage severity scoring |
-| **Gemini 2.5 Flash** | Study-material curation, contest generation, wellness reports |
-| **Llama 3.3 70B (Groq)** | Fast conversational assistants (MedBot chat) |
-
-### System 2 — On-Device Edge AI (offline, private)
-| Model | Runtime | Role |
-|-------|---------|------|
-| **Gemma 3n E4B** | Ollama (Snapdragon X Elite) | Study-with-AI notes (NotebookLM-style) |
-| **Llama 3.1 8B** | Qualcomm Genie / Hexagon NPU | Offline triage & clinical support |
-
-> Patient data never leaves the building in edge mode — private by design, and fully functional in an air-gapped ward.
+1. **Turn real cases into learning.** A medical student can scan a patient case and instantly get an AI teaching summary, real research papers, books, and videos — plus quizzes built from the exact cases they studied.
+2. **Give doctors an AI second opinion.** A doctor gets patients auto-ranked by how urgent they really are, an AI reading of each report, and a clinical chat assistant for quick questions.
 
 ---
 
-## ✨ Key Features
+## 🎓 1. Student Portal — Learn From Real Cases *(the heart of MEDORA)*
 
-### 🩻 Doctor Portal (`/doctor`) — React SPA
-- **Hospital-gated access** — 3 fixed hospitals (`HOSPID001` SRM Medical Hospital, `HOSPID002` Velammal Medical College, `HOSPID003` Dhanalaxmi Srinivasan Medical College); doctors register under one hospital and receive an auto-assigned **Doctor ID** (`DOCID001`, `DOCID002`…). Login = **Hospital ID + Doctor ID + password**.
-- **AI Triage Priority Queue** — patients sorted by true emergency intensity (never by room/tier), hospital-scoped and live.
-- **Report-driven emergency alerts** — admission alone stays quiet; only when a patient's **report is AI-assessed as critical** does every on-duty doctor of that hospital get a red alert + sound within seconds.
-- **Hospital Records Lookup** — search by Hospital ID + Patient ID → AI report summary + emergency ranking (severity score, queue position, recommended schedule slot) → one-click Admit to Queue.
-- **MedBot** — a clinical support assistant (drug dosing, differentials, guideline summaries, lab interpretation).
+The student side turns everyday hospital cases into a personal AI tutor.
 
-### 🎓 Student Portal
-- **Case scanning** — scan a patient QR / enter an ID → AI teaching summary + deep clinical analysis.
-- **Live study material** — real research papers from **PubMed + Europe PMC + Semantic Scholar** (merged & deduplicated), books from **Google Books / Open Library**, and videos from the **YouTube Data API v3**. No fabricated links.
-- **Scan-gated contests** — quizzes are **locked until you scan cases**, then generated *only from the cases you studied* (daily = today's, max 5; weekly = the week's, max 35). Graded server-side; scores exportable to **Excel**.
-- **MedBot chat** + **Study with AI** — NotebookLM-style Q&A grounded in your own saved notes, answered by the on-device model first.
+**How a student uses it:**
 
-### 🏥 Patient Portal
-- **AI wellness reports** from health metrics (risk level + recommendations).
-- **Understand My Hospital Report** — look up your record → plain-language 8-field AI breakdown (treatment history, success rate, side effects, drug resistance, comorbidities…) + related study material.
-- **Request Doctor Access** and **Tele-consult AI chat**.
+1. **Scan a case** — scan a patient's QR code or type an ID (e.g. `PAT001`).
+2. **Get an instant AI lesson** — the AI explains the case: what the disease is, why this treatment was chosen, how the medicine works, and the key clinical takeaways.
+3. **Get real study material** — automatically pulled from trusted sources:
+   - 📄 **Research papers** — from PubMed, Europe PMC, and Semantic Scholar
+   - 📚 **Books & e-books** — from Google Books and Open Library
+   - ▶️ **Videos** — from YouTube
+   - *(All links are real — nothing is made up.)*
+4. **Test yourself** — quizzes are **locked until you scan cases**, then the questions come **only from the cases you actually studied** (up to 5 cases/day, 35/week). Scores can be **downloaded as an Excel file**.
+5. **Save notes & Study with AI** — save any case as a note, then chat with an AI that answers **using your own notes** (like a private NotebookLM). This runs on the **on-device model first**, so it works offline.
+6. **MedBot** — a friendly AI chat for any medical study question.
+
+> Everything a student learns is grounded in a real case — so learning stays practical, not just theoretical.
 
 ---
 
-## 🏗️ Architecture
+## 🩻 2. Doctor Portal — AI Support Assistant
 
-```
-                         ┌─────────────────────────────────────────┐
-   Browser  ── HTTP ──►  │            Flask App (run.py)            │
-                         │        application factory + blueprints  │
-                         └──────────────────┬──────────────────────┘
-                                            │
-        ┌───────────────────────────────────┼───────────────────────────────────┐
-        │                                    │                                    │
-   Jinja templates                    app/ai_router.py                    frontend/doctor/ (React SPA)
-   (landing, login,                 task-based LLM routing               served at /doctor
-    student, patient)               + automatic failover
-        │                                    │
-        │                          ┌─────────┴──────────┐
-        │                          │                    │
-        │                 app/ai_engine.py     app/report_intelligence.py
-        │                 (role wrappers)      (analysis + study material:
-        │                                       PubMed, Europe PMC,
-        │                                       Semantic Scholar, Google
-        │                                       Books, Open Library, YouTube)
-        │                                    │
-        └──────────── app/models.py (SQLAlchemy / SQLite) ──────────────┘
-                                            │
-                    ┌───────────────────────┴───────────────────────┐
-              Cloud providers                              On-device providers
-        Claude · Gemini · Groq · NVIDIA               Ollama (Gemma) · Genie/NPU (Llama)
-```
+The doctor side is a clinical workspace that acts as an AI "second pair of eyes."
 
-### Repository layout
-```
-MEDORA AI/
-├── run.py                     # Entry point → app.create_app()
-├── start.bat                  # One-click launcher (Windows)
-├── requirements.txt
-├── .env.example               # Copy to .env and add your keys
-│
-├── app/                       # Flask application package
-│   ├── __init__.py            #   create_app() factory
-│   ├── config.py              #   env-driven config
-│   ├── models.py              #   SQLAlchemy models
-│   ├── ai_router.py           #   ⭐ multi-provider LLM router (task routing + failover)
-│   ├── ai_engine.py           #   role-specific AI wrappers (doctor/patient/student)
-│   ├── report_intelligence.py #   ⭐ deep analysis + real study-material fetchers
-│   ├── helpers.py, seed_data.py
-│   └── blueprints/            #   auth, patient, doctor, doctor_portal, student, api
-│
-├── templates/                 # Jinja pages (landing, login, student, patient)
-├── static/css/                # Light "glass" design system
-│
-├── frontend/doctor/           # Doctor portal — React 19 + Vite + TS + Tailwind
-│   ├── src/                    #   source (Login, QueueContext, MedBot, …)
-│   └── dist/                   #   pre-built bundle (served by Flask; no Node needed to run)
-│
-└── test_ai_router.py, verify_*.py, test_api.py   # Verification scripts (see below)
-```
+**How a doctor uses it:**
+
+1. **Log in by hospital** — MEDORA supports 3 hospitals (`HOSPID001` SRM Medical Hospital, `HOSPID002` Velammal Medical College, `HOSPID003` Dhanalaxmi Srinivasan Medical College). Each doctor registers under one hospital and gets an auto-assigned **Doctor ID** (`DOCID001`, `DOCID002`…). Login = **Hospital ID + Doctor ID + password**.
+2. **See a smart priority queue** — patients are automatically sorted by **how urgent they really are** (AI severity score), not by who arrived first or which room they're in.
+3. **Get report-driven emergency alerts** — simply admitting a patient does *not* raise an alarm. Only when a patient's **report is read by the AI and found to be critical** does every on-duty doctor get an instant red alert — so the truly urgent cases rise to the top.
+4. **Look up any report** — search by Hospital ID + Patient ID and the AI summarizes the report and tells you where that patient should rank in the queue and when they should be seen.
+5. **Ask MedBot** — a clinical support assistant for quick questions on drug doses, differentials, guidelines, and lab values.
+
+> The AI helps rank and explain — but the final decision always stays with the doctor.
+
+---
+
+## 🏥 3. Patient Portal — Understand Your Own Health
+
+- **AI wellness report** from your health metrics (a simple risk level + advice).
+- **Understand My Hospital Report** — look up your record and get a **plain-language explanation** of your diagnosis, treatment, side effects, and more.
+- **Request doctor access** and **chat with a tele-consult AI**.
+
+---
+
+## 🧠 How the AI Works (Two Systems)
+
+Every request is sent to the **best AI for that job**, and if one AI is busy or down, it **automatically switches to another** — so the app never breaks.
+
+**☁️ Cloud AI (online — highest accuracy)**
+- **Claude Sonnet 4** → reads and analyzes medical reports, scores urgency
+- **Gemini 2.5 Flash** → builds study material and quizzes
+- **Llama 3.3 70B (Groq)** → powers the fast chat assistants
+
+**📱 On-Device AI (offline — private, no internet needed)**
+- **Gemma 3n** (via Ollama) and **Llama 3.1 8B** (via Qualcomm Genie on the Snapdragon NPU) → power "Study with AI" notes and offline support.
+
+This is the key strength: **when the internet is down, MEDORA keeps working on-device, and patient data never leaves the building.**
 
 ---
 
 ## 🚀 Getting Started
 
-### Prerequisites
+### You need
 - **Python 3.10+**
-- **Node.js 18+** — *only* if you plan to modify the doctor React UI (the pre-built bundle ships in the repo, so running needs no Node)
+- Node.js is **not** needed to run it (the doctor app is pre-built and included).
 
-### 1. Clone & install
+### Steps
 ```bash
+# 1. Clone
 git clone https://github.com/SachinKumar-A/MEDORA-AI.git
 cd MEDORA-AI
+
+# 2. Install
 pip install -r requirements.txt
-```
 
-### 2. Configure API keys
-```bash
-cp .env.example .env
-```
-Edit `.env` and fill in the keys you have. The app **still runs with no keys** (AI features degrade gracefully to labeled offline/mock output).
+# 3. Add your API keys
+cp .env.example .env      # then open .env and paste your keys
 
-| Variable | Purpose | Required? |
-|----------|---------|-----------|
-| `ANTHROPIC_API_KEY` | Claude — report analysis & triage | Recommended |
-| `GEMINI_API_KEY` | Gemini — study material & contests | Recommended |
-| `GROQ_API_KEY` | Groq Llama — chat assistants | Recommended |
-| `YOUTUBE_API_KEY` | YouTube Data API v3 — study videos | Optional |
-| `GOOGLE_BOOKS_API_KEY` | Higher Google Books quota | Optional |
-| `LOCAL_LLM_BASE_URL` | On-device Ollama endpoint (e.g. `http://<host>:11434/v1`) | Optional |
-| `NVIDIA_NIM_API_KEY` | NVIDIA NIM provider | Optional |
-| `FLASK_SECRET_KEY` | Flask session secret | Recommended |
-
-### 3. Run
-```bash
+# 4. Run
 python run.py
 ```
-…or on Windows just **double-click `start.bat`** (checks deps, launches, opens the browser).
+…or on Windows, just **double-click `start.bat`** — it installs, launches, and opens the browser for you.
 
-Then open **http://127.0.0.1:5001**. The SQLite database auto-creates on first launch.
+Then open **http://127.0.0.1:5001**. The database is created automatically on first run.
+
+> The app runs even with **no API keys** — AI features simply fall back to a clearly-labeled offline mode.
+
+### API keys (in `.env`)
+| Key | Used for | Needed? |
+|-----|----------|---------|
+| `ANTHROPIC_API_KEY` | Claude (report analysis, triage) | Recommended |
+| `GEMINI_API_KEY` | Gemini (study material, quizzes) | Recommended |
+| `GROQ_API_KEY` | Groq Llama (chat) | Recommended |
+| `YOUTUBE_API_KEY` | Study videos | Optional |
+| `LOCAL_LLM_BASE_URL` | On-device Ollama (e.g. `http://<device-ip>:11434/v1`) | Optional |
 
 ### Demo logins
-| Portal | Where | Credentials |
-|--------|-------|-------------|
-| Student | `/` → Student | `student.demo@medora.ai` / `MedoraDemo123!` |
-| Patient | `/` → Patient | `patient.demo@medora.ai` / `MedoraDemo123!` |
-| Doctor  | `/doctor` | Hospital `HOSPID001` + Doctor `DOCID001` + `DocPass123!` |
+| Portal | Where | Login |
+|--------|-------|-------|
+| 🎓 Student | `/` → Student | `student.demo@medora.ai` / `MedoraDemo123!` |
+| 🩻 Doctor | `/doctor` | Hospital `HOSPID001` + Doctor `DOCID001` + `DocPass123!` |
+| 🏥 Patient | `/` → Patient | `patient.demo@medora.ai` / `MedoraDemo123!` |
 
-*(Or register a fresh account from any portal.)*
+*(Or register a new account from any portal.)*
 
-### (Optional) Enable on-device AI
-1. On your Snapdragon device, install **Ollama** and `ollama pull gemma3n:e4b`.
-2. Expose it (`OLLAMA_HOST=0.0.0.0`) and set `LOCAL_LLM_BASE_URL=http://<device-ip>:11434/v1` in `.env`.
-3. MEDORA auto-detects it and routes **Study-with-AI** to the edge model — cloud remains the fallback.
-
-### Rebuilding the doctor UI (only if you edit its React source)
-```bash
-cd frontend/doctor && npx vite build
-```
-
----
-
-## 🔄 End-to-End Working Flow
-
-```
-Landing (/)  →  Login selection (/login)  →  Role login  →  Portal
-```
-
-**Doctor:** register under a hospital → get DOCID → login (HOSPID + DOCID) → live triage queue →
-open a patient → **paste report** → AI assesses intensity → *critical* fires alerts to all hospital
-doctors + re-ranks queue → Search tab → Hospital Records Lookup → AI ranking → Admit to Queue.
-
-**Student:** scan a case (e.g. `PAT001`) → AI summary + deep analysis + real papers/books/videos →
-Contests unlock (questions only from scanned cases) → take quiz → export scores to Excel →
-save notes → Study with AI (edge-first Q&A on your notes).
-
-**Patient:** generate AI wellness report → Understand My Hospital Report (`PAT001` + `HOSP1001`) →
-plain-language analysis → request doctor access → tele-consult AI chat.
-
-### AI task-routing table
-| Task | Primary | Failover chain |
-|------|---------|----------------|
-| `report_analysis` | Claude | → Gemini |
-| `study_material`  | Gemini | → Claude |
-| `triage`          | Claude | → Snapdragon → NVIDIA → Gemini → Groq |
-| `doctor_reply` / MedBot | Claude/Groq | → Gemini → NVIDIA |
-| `student_chat`    | Groq   | → Gemini → Claude |
-| `contest`         | Gemini | → Groq → Claude |
-| `notes_qa` (Study with AI) | **Local (edge)** | → Snapdragon → Groq → Gemini → Claude |
+### Turn on offline AI (optional)
+1. Install **Ollama** on your Snapdragon device and run `ollama pull gemma3n:e4b`.
+2. Set `LOCAL_LLM_BASE_URL=http://<device-ip>:11434/v1` in `.env`.
+3. "Study with AI" now runs on-device — cloud stays as the backup.
 
 ---
 
 ## 🧪 Testing & Verification
 
-MEDORA ships with runnable verification scripts. Start the server (`python run.py`) before running the API-level ones.
+Run these to confirm everything works. Start the server first (`python run.py`) for the API tests.
 
-### AI provider + routing smoke test
+### Quick AI check
 ```bash
 python test_ai_router.py
 ```
-Prints which providers are configured (booleans/models only — **never key values**) and makes one live call routed to **Claude** (`report_analysis`) and one to **Gemini** (`study_material`), reporting `[provider] elapsed_ms`. This is the direct proof both keys work.
+Shows which AI providers are connected (it **never prints your keys**) and makes one live call to **Claude** and one to **Gemini** to prove both work.
 
-### Focused verification scripts
-| Script | Verifies |
-|--------|----------|
-| `python verify_keys.py` | Every configured API key responds |
-| `python verify_ai.py` | Core AI generation paths |
-| `python verify_triage.py` | Triage severity scoring (0–100) |
-| `python verify_snapdragon.py` | On-device / edge provider reachability |
-| `python verify_security.py` | CSRF + session guards on protected routes |
-| `python verify_ui.py` | Pages render and routes resolve |
-| `python test_api.py`, `python quick_test.py` | API endpoint smoke tests |
+### Other checks
+| Command | Checks |
+|---------|--------|
+| `python verify_keys.py` | Every API key responds |
+| `python verify_ai.py` | Core AI features |
+| `python verify_triage.py` | Urgency scoring (0–100) |
+| `python verify_snapdragon.py` | On-device AI is reachable |
+| `python verify_security.py` | Login + CSRF protection |
+| `python verify_ui.py` | All pages load |
 
-### Manual end-to-end checklist
-1. **Entry** — `/` renders the landing page; `/login` shows 3 role cards; `/login/doctor` redirects to `/doctor`.
-2. **Doctor** — register → DOCID assigned → login → seeded triage queue loads → admit a patient (quiet) → paste a critical report → **red alert fires + queue re-ranks** → Records Lookup returns AI ranking.
-3. **Student** — scan `PAT001` → AI summary + real papers/books/videos → contest unlocks after scan → submit → Excel downloads → Study-with-AI answers from your note.
-4. **Patient** — generate wellness report → Understand My Hospital Report (`PAT001`+`HOSP1001`) → plain-language analysis renders.
+### Try it yourself (manual)
+1. **Student:** log in → scan `PAT001` → see the AI lesson + real papers/books/videos → the quiz unlocks → take it → download your Excel scores → save a note → "Study with AI".
+2. **Doctor:** register → get your Doctor ID → log in → see the priority queue → open a patient → paste a serious report → **watch the emergency alert fire and the queue re-order**.
+3. **Patient:** generate a wellness report → look up a hospital report (`PAT001` + `HOSP1001`) → read the plain-language explanation.
 
-> The full flow has been validated at **17/17 end-to-end checks passing** across all three portals.
+> The full flow has been tested at **17/17 checks passing** across all three portals.
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Built With
 
-**Backend:** Python 3.10 · Flask (application factory + blueprints) · SQLAlchemy (SQLite) · Flask-WTF (CSRF) · Flask-Limiter
-**Frontend:** Jinja2 + Tailwind (landing/student/patient) · React 19 + Vite + TypeScript + Tailwind + Framer Motion (doctor portal)
-**AI:** Anthropic Claude · Google Gemini · Groq (Llama) · NVIDIA NIM · Ollama & Qualcomm Genie/NPU (on-device)
-**Live data APIs:** PubMed E-utilities · Europe PMC · Semantic Scholar · Google Books · Open Library · YouTube Data API v3
-**Docs:** `openpyxl` (Excel export) · `PyPDF2` (report extraction)
+- **Backend:** Python · Flask · SQLAlchemy (SQLite) · Flask-WTF (security)
+- **Frontend:** HTML/Tailwind (student, patient, landing) · React + TypeScript (doctor portal)
+- **AI:** Claude · Gemini · Groq (Llama) · NVIDIA · **Ollama & Qualcomm Genie/NPU (on-device)**
+- **Live data:** PubMed · Europe PMC · Semantic Scholar · Google Books · Open Library · YouTube
 
 ---
 
-## 🔒 Security & Privacy
-- **CSRF protection** on all state-changing requests (Flask-WTF); session-based auth with role guards on every protected route.
-- **Rate limiting** via Flask-Limiter.
-- **No secrets in the repo** — API keys live only in a git-ignored `.env`; the database (with user accounts / password hashes) is git-ignored and regenerated at runtime.
-- **On-device mode** keeps patient data local — nothing leaves the network.
-- All AI output is **decision support only** — the final clinical judgment always rests with a licensed clinician. Every AI response is labeled with its source; when all providers fail, output is explicitly marked as fallback (never silently fabricated).
+## 🔒 Safety & Privacy
+- Your API keys and the database (with user logins) are **kept out of this repo** and stay on your machine.
+- Login sessions are protected (CSRF + rate limiting).
+- In offline mode, **patient data never leaves the device**.
+- All AI output is **for support and learning only** — the final medical decision always belongs to a qualified clinician. Every answer shows which AI produced it; if all AIs are unavailable, the app clearly says so instead of guessing.
 
 ---
 
@@ -273,9 +196,9 @@ Prints which providers are configured (booleans/models only — **never key valu
 
 ---
 
-## 📄 License & Disclaimer
+## 📄 Disclaimer
 
-This project is a hackathon prototype for educational and demonstration purposes. It is **not a certified medical device** and must not be used for actual clinical decision-making without appropriate validation and regulatory approval.
+MEDORA AI is a hackathon prototype for **education and demonstration**. It is **not a certified medical device** and must not be used for real clinical decisions without proper validation and approval.
 
 <div align="center">
 
