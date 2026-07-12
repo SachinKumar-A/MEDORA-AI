@@ -186,14 +186,6 @@ Shows which AI providers are connected (it **never prints your keys**) and makes
 - Login sessions are protected (CSRF + rate limiting).
 - In offline mode, **patient data never leaves the device**.
 - All AI output is **for support and learning only** — the final medical decision always belongs to a qualified clinician. Every answer shows which AI produced it; if all AIs are unavailable, the app clearly says so instead of guessing.
-
----
-
-## 👥 Team
-- **Sachin Kumar A** — Development & AI Integration
-- **R Srinivas** — R&D and Documentation
-- **R Ranjitha** — R&D
-
 ---
 
 ## 📄 Disclaimer
