@@ -1,0 +1,4 @@
+# Normalize line endings; treat binary assets as binary.
+* text=auto
+*.png binary
+*.jpg binary

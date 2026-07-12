@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose Your Portal — MEDORA AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/entry.css') }}">
+</head>
+<body>
+  <div class="min-h-screen flex flex-col items-center justify-center px-4 py-16">
+
+    <!-- Back -->
+    <a href="/" class="self-start mb-8 ml-4 flex items-center gap-2 text-sm transition-colors anim-fade-l"
+       style="color: var(--text-secondary);">
+      <i class="fa-solid fa-arrow-left text-xs"></i> Back to Home
+    </a>
+
+    <div class="text-center mb-12 anim-fade-up">
+      <h1 class="text-4xl font-black mb-3">Welcome Back</h1>
+      <p style="color: var(--text-secondary);">Choose your role to continue</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 max-w-4xl w-full">
+
+      <!-- Student -->
+      <a href="/login/student" class="glass-strong p-7 cursor-pointer group block hover-lift anim-fade-up delay-1" style="text-decoration: none; color: inherit;">
+        <div class="w-16 h-16 rounded-3xl flex items-center justify-center mb-5 transition-transform group-hover:scale-110"
+             style="background: rgba(10,132,255,0.12);">
+          <i class="fa-solid fa-graduation-cap text-2xl" style="color: var(--blue);"></i>
+        </div>
+        <h2 class="text-xl font-bold mb-2">Student Login</h2>
+        <p class="text-sm leading-relaxed mb-5" style="color: var(--text-secondary);">
+          Scan real hospital cases, get AI teaching summaries, and test yourself on what you studied.
+        </p>
+        <div class="space-y-1.5 mb-6">
+          <div class="flex items-center gap-2 text-xs" style="color: var(--text-secondary);">
+            <div class="w-1.5 h-1.5 rounded-full" style="background: var(--blue);"></div> QR Case Scanning &amp; AI Summaries
+          </div>
+          <div class="flex items-center gap-2 text-xs" style="color: var(--text-secondary);">
+            <div class="w-1.5 h-1.5 rounded-full" style="background: var(--blue);"></div> AI Contests from Your Cases
+          </div>
+          <div class="flex items-center gap-2 text-xs" style="color: var(--text-secondary);">
+            <div class="w-1.5 h-1.5 rounded-full" style="background: var(--blue);"></div> Study with AI Notes (On-Device)
+          </div>
+        </div>
+        <div class="flex items-center justify-between w-full px-4 py-3 rounded-2xl text-sm font-semibold text-white transition-transform group-hover:scale-105"
+             style="background: var(--blue);">
+          <span>Continue</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </div>
+      </a>
+
+      <!-- Doctor -->
+      <a href="/doctor" class="glass-strong p-7 cursor-pointer group block hover-lift anim-fade-up delay-2" style="text-decoration: none; color: inherit;">
+        <div class="w-16 h-16 rounded-3xl flex items-center justify-center mb-5 transition-transform group-hover:scale-110"
+             style="background: rgba(30,58,138,0.12);">
+          <i class="fa-solid fa-stethoscope text-2xl" style="color: var(--navy);"></i>
+        </div>
+        <h2 class="text-xl font-bold mb-2">Doctor Login</h2>
+        <p class="text-sm leading-relaxed mb-5" style="color: var(--text-secondary);">
+          Sign in with your Hospital ID + Doctor ID to open your hospital's live triage workspace.
+        </p>
+        <div class="space-y-1.5 mb-6">
+          <div class="flex items-center gap-2 text-xs" style="color: var(--text-secondary);">
+            <div class="w-1.5 h-1.5 rounded-full" style="background: var(--navy);"></div> AI Triage Priority Queue
+          </div>
+          <div class="flex items-center gap-2 text-xs" style="color: var(--text-secondary);">
+            <div class="w-1.5 h-1.5 rounded-full" style="background: var(--navy);"></div> Report Intelligence &amp; Ranking
+          </div>
+          <div class="flex items-center gap-2 text-xs" style="color: var(--text-secondary);">
+            <div class="w-1.5 h-1.5 rounded-full" style="background: var(--navy);"></div> Report-Driven Emergency Alerts
+          </div>
+        </div>
+        <div class="flex items-center justify-between w-full px-4 py-3 rounded-2xl text-sm font-semibold text-white transition-transform group-hover:scale-105"
+             style="background: var(--navy);">
+          <span>Continue</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </div>
+      </a>
+
+      <!-- Patient -->
+      <a href="/login/patient" class="glass-strong p-7 cursor-pointer group block hover-lift anim-fade-up delay-3" style="text-decoration: none; color: inherit;">
+        <div class="w-16 h-16 rounded-3xl flex items-center justify-center mb-5 transition-transform group-hover:scale-110"
+             style="background: rgba(0,199,190,0.12);">
+          <i class="fa-solid fa-user text-2xl" style="color: var(--teal);"></i>
+        </div>
+        <h2 class="text-xl font-bold mb-2">Patient Login</h2>
+        <p class="text-sm leading-relaxed mb-5" style="color: var(--text-secondary);">
+          Generate wellness reports, look up your hospital records, and understand them in plain language.
+        </p>
+        <div class="space-y-1.5 mb-6">
+          <div class="flex items-center gap-2 text-xs" style="color: var(--text-secondary);">
+            <div class="w-1.5 h-1.5 rounded-full" style="background: var(--teal);"></div> AI Wellness Reports
+          </div>
+          <div class="flex items-center gap-2 text-xs" style="color: var(--text-secondary);">
+            <div class="w-1.5 h-1.5 rounded-full" style="background: var(--teal);"></div> Understand My Hospital Report
+          </div>
+          <div class="flex items-center gap-2 text-xs" style="color: var(--text-secondary);">
+            <div class="w-1.5 h-1.5 rounded-full" style="background: var(--teal);"></div> Tele-Consult AI Chat
+          </div>
+        </div>
+        <div class="flex items-center justify-between w-full px-4 py-3 rounded-2xl text-sm font-semibold text-white transition-transform group-hover:scale-105"
+             style="background: var(--teal);">
+          <span>Continue</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</body>
+</html>

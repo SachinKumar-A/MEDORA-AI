@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Workbench | MEDORA AI{% endblock %}
+{% block page_title %}Clinical Workbench{% endblock %}
+{% block page_subtitle %}AI-Assisted Triage & Patient Queue{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Left Column: Patient Search & Queue -->
+    <div class="lg:col-span-1 space-y-6">
+        
+        <div class="glass-card">
+            <h3 class="text-lg font-bold mb-4 border-b border-white/10 pb-2"><i class="fa-solid fa-magnifying-glass text-blue-400 mr-2"></i>Find Patient</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs text-slate-400 uppercase tracking-wider mb-1 block">Patient Profile ID</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="doc-patient-id" placeholder="e.g. PID-1002" class="glass-input flex-1" />
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 uppercase tracking-wider mb-1 block">Hospital ID (Optional)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="doc-hosp-id" placeholder="e.g. HOSP1001" class="glass-input flex-1" />
+                    </div>
+                </div>
+                <button id="doc-fetch-btn" class="btn-primary w-full justify-center">
+                    Retrieve Records
+                </button>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="text-lg font-bold mb-4 border-b border-white/10 pb-2"><i class="fa-solid fa-file-arrow-up text-green-400 mr-2"></i>Upload Report</h3>
+            <p class="text-xs text-slate-400 mb-4">Upload a medical report (PDF/TXT) for immediate AI triage & severity scoring.</p>
+            <div id="upload-zone" class="border-2 border-dashed border-white/20 rounded-xl p-4 text-center hover:border-green-400 transition-colors cursor-pointer mb-2">
+                <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 mb-2"></i>
+                <p class="text-sm font-medium">Click or Drag File Here</p>
+                <input type="file" id="report-file" class="hidden" accept=".pdf,.txt" />
+            </div>
+            <button id="upload-btn" class="btn-secondary w-full justify-center hidden">
+                Process Report
+            </button>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="text-lg font-bold mb-4 border-b border-white/10 pb-2"><i class="fa-solid fa-list-ol text-purple-400 mr-2"></i>Priority Queue</h3>
+            <p class="text-xs text-slate-400 mb-4">Patients requiring immediate review based on AI triage.</p>
+            <div class="space-y-3" id="priority-queue">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: AI Triage Report -->
+    <div class="lg:col-span-2 space-y-6">
+        <div id="patient-record-panel" class="glass-card hidden">
+            <div class="flex-between mb-4 border-b border-white/10 pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold" id="rec-name">Patient Name</h2>
+                    <p class="text-sm text-slate-400 font-mono" id="rec-id">PID-XXXX</p>
+                </div>
+                <div class="text-right">
+                    <span id="rec-risk" class="badge badge-moderate pulse-indicator pulse-moderate">MODERATE RISK</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="glass-panel">
+                    <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Diagnosis</p>
+                    <p class="font-medium" id="rec-diagnosis">--</p>
+                </div>
+                <div class="glass-panel">
+                    <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Current Status</p>
+                    <p class="font-medium" id="rec-status">--</p>
+                </div>
+            </div>
+
+            <h3 class="text-sm font-bold text-blue-400 uppercase tracking-wider mb-3"><i class="fa-solid fa-robot mr-2"></i>AI Triage Analysis</h3>
+            <div class="glass-panel bg-slate-800/50 mb-6">
+                <p id="rec-ai-summary" class="text-sm leading-relaxed mb-4">Click "Analyze Report" to generate AI triage insights.</p>
+                
+                <div class="hidden" id="ai-details-section">
+                    <p class="text-xs text-slate-400 uppercase tracking-wider mb-1 mt-4">Urgency Level</p>
+                    <p id="rec-ai-urgency" class="font-bold text-red-400 mb-3">--</p>
+                    
+                    <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Recommendations</p>
+                    <ul id="rec-ai-recs" class="list-disc pl-5 text-sm text-slate-300 space-y-1 mb-4"></ul>
+                </div>
+
+                <div class="flex gap-3 mt-4">
+                    <button id="analyze-btn" class="btn-primary text-sm py-1.5"><i class="fa-solid fa-microchip"></i> Run AI Analysis</button>
+                </div>
+            </div>
+
+            <div class="hidden" id="deep-analysis-section">
+                <h3 class="text-sm font-bold text-emerald-400 uppercase tracking-wider mb-3"><i class="fa-solid fa-notes-medical mr-2"></i>Deep Report Analysis</h3>
+                <dl class="glass-panel bg-slate-800/50 mb-6 text-sm leading-relaxed space-y-3" id="deep-analysis-fields"></dl>
+
+                <h3 class="text-sm font-bold text-blue-400 uppercase tracking-wider mb-3"><i class="fa-solid fa-book-open mr-2"></i>Study Material</h3>
+                <div class="glass-panel bg-slate-800/50 mb-6">
+                    <p id="deep-study-summary" class="text-sm leading-relaxed mb-4">--</p>
+                    <div class="mb-3">
+                        <h5 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Research Papers</h5>
+                        <ul id="deep-papers" class="text-sm space-y-1 list-none pl-0"></ul>
+                    </div>
+                    <div class="mb-3">
+                        <h5 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Books &amp; E-Books</h5>
+                        <ul id="deep-books" class="text-sm space-y-1 list-none pl-0"></ul>
+                    </div>
+                    <div>
+                        <h5 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Videos</h5>
+                        <ul id="deep-videos" class="text-sm space-y-1 list-none pl-0"></ul>
+                        <p id="deep-videos-note" class="text-xs text-slate-500 hidden"></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="empty-state" class="glass-card flex flex-col items-center justify-center h-full min-h-[400px] text-center text-slate-400">
+            <i class="fa-solid fa-file-medical text-4xl mb-4 opacity-50"></i>
+            <p>Select a patient from the queue or search by ID to view records.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentRecord = null;
+
+    document.getElementById('doc-fetch-btn').addEventListener('click', async (e) => {
+        const pid = document.getElementById('doc-patient-id').value;
+        const hid = document.getElementById('doc-hosp-id').value;
+        
+        if (!pid) return alert("Patient ID is required");
+
+        const btn = e.target;
+        btn.innerText = "Searching...";
+        
+        try {
+            const url = hid 
+                ? `/api/prototype/doctor/patient-report?personalId=${pid}&hospitalId=${hid}`
+                : `/api/prototype/doctor/patient-report?personalId=${pid}`;
+                
+            const res = await fetch(url);
+            const data = await res.json();
+            
+            if (res.ok) {
+                currentRecord = data;
+                document.getElementById('empty-state').classList.add('hidden');
+                document.getElementById('patient-record-panel').classList.remove('hidden');
+                
+                // Reset AI section
+                document.getElementById('ai-details-section').classList.add('hidden');
+                document.getElementById('rec-ai-summary').innerText = "Click 'Run AI Analysis' to generate triage insights based on the latest data.";
+                
+                // Populate base data
+                document.getElementById('rec-name').innerText = data.patientName || "Unknown Patient";
+                document.getElementById('rec-id').innerText = data.personalId || pid;
+                document.getElementById('rec-diagnosis').innerText = data.diagnosis || "Not specified";
+                document.getElementById('rec-status').innerText = data.currentStatus || "Under review";
+                
+                // Set risk badge if we have lab summary risk
+                const rLevel = (data.labSummary?.wellness_risk || "MODERATE").toUpperCase();
+                const badge = document.getElementById('rec-risk');
+                badge.className = `badge badge-${rLevel.toLowerCase()}`;
+                badge.innerText = rLevel + " RISK";
+
+            } else {
+                alert(data.error || "Patient not found");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Network error.");
+        } finally {
+            btn.innerText = "Retrieve Records";
+        }
+    });
+
+    document.getElementById('analyze-btn').addEventListener('click', async (e) => {
+        if (!currentRecord) return;
+        
+        const btn = e.target;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch('/api/prototype/doctor/analyze-report', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    publicId: currentRecord.personalId,
+                    reportData: currentRecord
+                })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                document.getElementById('ai-details-section').classList.remove('hidden');
+                document.getElementById('rec-ai-summary').innerText = data.aiAnalysis.summary || "No summary provided.";
+
+                const urg = data.aiAnalysis.urgency || "UNKNOWN";
+                const uEl = document.getElementById('rec-ai-urgency');
+                uEl.innerText = urg;
+                if (urg === "HIGH") uEl.className = "font-bold text-red-500 mb-3";
+                else uEl.className = "font-bold text-yellow-500 mb-3";
+
+                const list = document.getElementById('rec-ai-recs');
+                list.innerHTML = '';
+                (data.aiAnalysis.recommendations || []).forEach(r => {
+                    const li = document.createElement('li');
+                    li.innerText = r;
+                    list.appendChild(li);
+                });
+
+                renderDeepAnalysis(data.reportIntelligence);
+            } else {
+                alert(data.error || "AI Analysis failed");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Network error.");
+        } finally {
+            btn.innerHTML = '<i class="fa-solid fa-microchip"></i> Run AI Analysis';
+            btn.disabled = false;
+        }
+    });
+
+    // --- Dynamic Priority Queue (DB-backed, sorted by AI severity + nurse escalation) & Upload Pipeline ---
+    function getRiskColor(risk) {
+        if (risk === "EMERGENCY") return "border-l-red-500";
+        if (risk === "HIGH") return "border-l-orange-500";
+        if (risk === "MODERATE") return "border-l-yellow-500";
+        return "border-l-blue-500";
+    }
+
+    async function fetchQueue() {
+        try {
+            const res = await fetch('/api/prototype/doctor/priority-queue');
+            const data = await res.json();
+            if (res.ok) renderQueue(data.queue || []);
+        } catch (err) {
+            console.error("Failed to load priority queue", err);
+        }
+    }
+
+    async function escalateCase(caseRef) {
+        const note = prompt(`Escalate ${caseRef} as an emergency? Add a note (optional):`) || "";
+        try {
+            const res = await fetch('/api/prototype/doctor/escalate-case', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ caseRef, note })
+            });
+            if (res.ok) fetchQueue();
+            else {
+                const data = await res.json();
+                alert(data.error || "Failed to escalate case");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Network error.");
+        }
+    }
+
+    function renderQueue(queue) {
+        // Server already orders by (nurseEscalated desc, severityScore desc) - no room/floor/tier field exists to sort by.
+        const qEl = document.getElementById('priority-queue');
+        qEl.innerHTML = '';
+
+        if (!queue.length) {
+            qEl.innerHTML = '<p class="text-xs text-slate-500">No open cases yet. Upload a report to triage one.</p>';
+            return;
+        }
+
+        queue.forEach(item => {
+            const risk = item.urgency || "LOW";
+            const riskClass = getRiskColor(risk);
+            const escalatedTag = item.nurseEscalated
+                ? '<span class="badge badge-emergency text-[0.6rem]">NURSE ESCALATED</span>' : '';
+            qEl.innerHTML += `
+                <div class="glass-panel hover:bg-white/5 transition-colors border-l-4 ${riskClass}">
+                    <div class="flex-between mb-1 cursor-pointer" onclick="document.getElementById('doc-patient-id').value='${item.caseRef}'; document.getElementById('doc-fetch-btn').click();">
+                        <span class="font-bold text-sm">${item.caseRef}</span>
+                        <span class="badge badge-${risk.toLowerCase()} text-[0.6rem]">${risk} (${item.severityScore})</span>
+                    </div>
+                    <p class="text-xs text-slate-400 truncate mb-2" title="${item.diagnosisSummary || ''}">${item.diagnosisSummary || item.departmentRouting || ''}</p>
+                    <div class="flex-between">
+                        ${escalatedTag}
+                        <button class="text-xs text-red-400 hover:text-red-300 ml-auto" onclick="event.stopPropagation(); escalateCase('${item.caseRef}')">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Escalate
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function renderDeepAnalysis(ri) {
+        const section = document.getElementById('deep-analysis-section');
+        if (!ri) { section.classList.add('hidden'); return; }
+        section.classList.remove('hidden');
+
+        const a = ri.analysis || {};
+        const fields = [
+            ['Treatment History', a.treatmentHistory],
+            ['Treatment Success Rate', a.treatmentSuccessRate],
+            ['How This Differs From Normal', a.diseaseVsNormal],
+            ['Patient Impact', a.patientImpact],
+            ['Side Effects', Array.isArray(a.sideEffects) ? a.sideEffects.join(', ') : a.sideEffects],
+            ['Resistance / Prior Treatment Failures', a.resistanceOrPriorFailures],
+            ['Comorbidities & Polypharmacy', a.comorbiditiesAndPolypharmacy],
+        ];
+        const dl = document.getElementById('deep-analysis-fields');
+        dl.innerHTML = '';
+        fields.forEach(([label, value]) => {
+            if (!value) return;
+            const wrap = document.createElement('div');
+            wrap.innerHTML = `<dt class="text-xs font-semibold text-slate-400 uppercase tracking-wider">${label}</dt><dd class="text-slate-200">${value}</dd>`;
+            dl.appendChild(wrap);
+        });
+
+        const sm = ri.studyMaterial || {};
+        document.getElementById('deep-study-summary').innerText = sm.studySummary || 'No study summary available.';
+        document.getElementById('deep-papers').innerHTML = (sm.papers || []).map(p =>
+            `<li><a href="${p.url}" target="_blank" rel="noopener" class="text-blue-400 hover:underline">${p.title}</a></li>`
+        ).join('') || '<li class="text-slate-500">No papers found.</li>';
+        document.getElementById('deep-books').innerHTML = (sm.books || []).map(b =>
+            b.url
+                ? `<li><a href="${b.url}" target="_blank" rel="noopener" class="text-blue-400 hover:underline">${b.title}</a></li>`
+                : `<li>${b.title} <span class="text-slate-500 text-xs">(AI suggested)</span></li>`
+        ).join('') || '<li class="text-slate-500">No books found.</li>';
+
+        const videosList = document.getElementById('deep-videos');
+        const videosNote = document.getElementById('deep-videos-note');
+        if (sm.videos && sm.videos.length) {
+            videosNote.classList.add('hidden');
+            videosList.innerHTML = sm.videos.map(v =>
+                `<li><a href="${v.url}" target="_blank" rel="noopener" class="text-blue-400 hover:underline">${v.title}</a></li>`
+            ).join('');
+        } else {
+            videosList.innerHTML = '';
+            videosNote.textContent = sm.videosNote || 'Video search not available.';
+            videosNote.classList.remove('hidden');
+        }
+    }
+
+    // Init queue
+    fetchQueue();
+
+    // Upload logic
+    const fileInput = document.getElementById('report-file');
+    const uploadZone = document.getElementById('upload-zone');
+    const uploadBtn = document.getElementById('upload-btn');
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length > 0) {
+            uploadZone.querySelector('p').innerText = fileInput.files[0].name;
+            uploadBtn.classList.remove('hidden');
+        }
+    });
+
+    uploadBtn.addEventListener('click', async () => {
+        if (fileInput.files.length === 0) return;
+        
+        const file = fileInput.files[0];
+        const formData = new FormData();
+        formData.append("file", file);
+        
+        uploadBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+        uploadBtn.disabled = true;
+
+        try {
+            const res = await fetch('/api/prototype/doctor/upload', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                const triage = data.triage;
+
+                await fetchQueue(); // re-pull from the DB - the new case was persisted server-side
+                alert(`Report Triaged Successfully (${data.urgency}). Assigned to ${triage.department_routing}.`);
+
+                // Show the newly-triaged case immediately, including its deep analysis
+                document.getElementById('empty-state').classList.add('hidden');
+                document.getElementById('patient-record-panel').classList.remove('hidden');
+                document.getElementById('rec-name').innerText = data.patientId;
+                document.getElementById('rec-id').innerText = data.patientId;
+                document.getElementById('rec-diagnosis').innerText = triage.department_routing || "Not specified";
+                document.getElementById('rec-status').innerText = triage.summary || "Newly triaged";
+                document.getElementById('ai-details-section').classList.remove('hidden');
+                document.getElementById('rec-ai-summary').innerText = triage.summary || "";
+                document.getElementById('rec-ai-urgency').innerText = data.urgency;
+                renderDeepAnalysis(data.reportIntelligence);
+
+                // reset
+                uploadZone.querySelector('p').innerText = "Click or Drag File Here";
+                fileInput.value = "";
+                uploadBtn.classList.add('hidden');
+            } else {
+                alert(data.error || "Failed to process report");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Network error.");
+        } finally {
+            uploadBtn.innerHTML = 'Process Report';
+            uploadBtn.disabled = false;
+        }
+    });
+
+</script>
+{% endblock %}

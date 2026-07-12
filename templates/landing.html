@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MEDORA AI — Smart Medical Intelligence Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/entry.css') }}">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="sticky top-0 z-50 glass rounded-none border-b" style="border-color: var(--border);">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-2xl flex items-center justify-center text-white shadow-sm" style="background: var(--primary);">
+          <i class="fa-solid fa-stethoscope text-sm"></i>
+        </div>
+        <span class="text-base font-bold">MEDORA <span style="color: var(--primary);">AI</span></span>
+      </div>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#home" class="text-sm font-medium transition-colors" style="color: var(--text-secondary);">Home</a>
+        <a href="#systems" class="text-sm font-medium transition-colors" style="color: var(--text-secondary);">AI Systems</a>
+        <a href="#features" class="text-sm font-medium transition-colors" style="color: var(--text-secondary);">Features</a>
+        <a href="#about" class="text-sm font-medium transition-colors" style="color: var(--text-secondary);">About</a>
+      </div>
+      <a href="/login" class="px-4 py-2 rounded-xl text-sm btn-primary-e inline-block">Login</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section id="home" class="max-w-7xl mx-auto px-6 pt-20 pb-16">
+    <div class="grid md:grid-cols-2 gap-16 items-center">
+      <div class="anim-fade-l">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-6" style="background: var(--primary-light); color: var(--primary);">
+          <i class="fa-solid fa-star text-[10px]"></i> Hybrid Cloud + On-Device Medical AI
+        </div>
+        <h1 class="text-5xl md:text-6xl font-black leading-tight mb-6">
+          Smart Medical<br>
+          <span style="background: linear-gradient(135deg, var(--primary), var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Intelligence</span><br>
+          Platform
+        </h1>
+        <p class="text-lg mb-8 leading-relaxed" style="color: var(--text-secondary);">
+          One platform, two AI systems, three portals. MEDORA ranks emergencies by true clinical
+          intensity, explains medical reports in plain language, and turns hospital cases into
+          study material for medical students — online through cloud AI, or fully offline on-device.
+        </p>
+        <div class="flex items-center gap-4">
+          <a href="/login" class="flex items-center gap-2 px-6 py-3.5 rounded-2xl btn-primary-e">
+            Get Started <i class="fa-solid fa-arrow-right text-sm"></i>
+          </a>
+          <a href="#systems" class="flex items-center gap-2 px-6 py-3.5 rounded-2xl font-semibold border transition-all"
+             style="background: var(--surface); border-color: var(--border); color: var(--text-primary);">
+            Explore Platform <i class="fa-solid fa-chevron-right text-sm"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Floating glass cards (real platform data) -->
+      <div class="relative hidden md:block anim-fade-r">
+        <div class="relative h-[420px]">
+          <div class="absolute top-0 right-0 glass-strong p-4 w-56 float-a">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background: var(--primary);">PR</div>
+              <div>
+                <div class="text-xs font-semibold">Dr. Priya Raman — DOCID001</div>
+                <div class="text-[10px]" style="color: var(--text-secondary);">Cardiology · SRM Medical Hospital</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full" style="background: var(--success);"></div>
+              <span class="text-[10px]" style="color: var(--text-secondary);">On duty · live triage queue</span>
+            </div>
+          </div>
+
+          <div class="absolute top-28 left-0 glass-strong p-4 w-52 float-b">
+            <div class="text-xs font-semibold mb-1" style="color: var(--text-secondary);">AI Triage — Report Assessed</div>
+            <div class="text-2xl font-black" style="color: var(--danger);">92 · Critical</div>
+            <div class="text-[10px] mt-1" style="color: var(--primary);">→ Ranked #1 · all doctors alerted</div>
+          </div>
+
+          <div class="absolute bottom-16 right-8 glass-strong p-4 w-56 float-c">
+            <div class="flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-microchip" style="color: var(--blue);"></i>
+              <span class="text-xs font-semibold">On-Device AI</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-lg p-2 text-center" style="background: rgba(10,132,255,0.08);">
+                <div class="text-sm font-bold" style="color: var(--blue);">Gemma 3n</div>
+                <div class="text-[9px]" style="color: var(--text-secondary);">Edge · Ollama</div>
+              </div>
+              <div class="rounded-lg p-2 text-center" style="background: rgba(5,150,105,0.08);">
+                <div class="text-sm font-bold" style="color: var(--primary);">Offline ✓</div>
+                <div class="text-[9px]" style="color: var(--text-secondary);">No internet needed</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="absolute top-1/2 left-1/2 glass-strong p-5 w-44 rounded-3xl text-center float-center">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-3 text-white" style="background: var(--primary);">
+              <i class="fa-solid fa-stethoscope text-xl"></i>
+            </div>
+            <div class="text-sm font-bold">MEDORA AI</div>
+            <div class="text-[10px] mt-0.5" style="color: var(--text-secondary);">v3.0 · Hybrid AI</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats (real platform numbers) -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16 anim-fade-up delay-4">
+      <div class="glass p-5 text-center">
+        <div class="text-3xl font-black mb-1" style="color: var(--primary);">3</div>
+        <div class="text-sm font-medium" style="color: var(--text-secondary);">Partner Hospitals</div>
+      </div>
+      <div class="glass p-5 text-center">
+        <div class="text-3xl font-black mb-1" style="color: var(--primary);">3</div>
+        <div class="text-sm font-medium" style="color: var(--text-secondary);">Role Portals</div>
+      </div>
+      <div class="glass p-5 text-center">
+        <div class="text-3xl font-black mb-1" style="color: var(--primary);">5+</div>
+        <div class="text-sm font-medium" style="color: var(--text-secondary);">AI Models Routed</div>
+      </div>
+      <div class="glass p-5 text-center">
+        <div class="text-3xl font-black mb-1" style="color: var(--primary);">4</div>
+        <div class="text-sm font-medium" style="color: var(--text-secondary);">Live Research Databases</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The Two AI Systems -->
+  <section id="systems" class="max-w-7xl mx-auto px-6 py-20">
+    <div class="text-center mb-14 anim-fade-up">
+      <h2 class="text-4xl font-black mb-4">Two AI systems. One platform.</h2>
+      <p class="text-lg max-w-2xl mx-auto" style="color: var(--text-secondary);">
+        Every request is routed automatically to the right system — cloud intelligence when you're
+        online, on-device intelligence when you're not. Care never stops for a network outage.
+      </p>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="glass p-8 hover-lift">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5" style="background: rgba(5,150,105,0.12);">
+          <i class="fa-solid fa-cloud text-2xl" style="color: var(--primary);"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-2">System 1 — Cloud AI</h3>
+        <p class="text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">
+          Task-based auto-routing across frontier models: Claude Sonnet 4 handles deep clinical report
+          analysis and triage, Gemini 2.5 Flash curates study material and generates contests,
+          Llama 3.3 70B powers instant chat. If one provider fails, the next takes over automatically.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: var(--primary-light); color: var(--primary);">Claude Sonnet 4</span>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: var(--primary-light); color: var(--primary);">Gemini 2.5 Flash</span>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: var(--primary-light); color: var(--primary);">Llama 3.3 70B</span>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: var(--primary-light); color: var(--primary);">Automatic failover</span>
+        </div>
+      </div>
+      <div class="glass p-8 hover-lift">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5" style="background: rgba(10,132,255,0.12);">
+          <i class="fa-solid fa-microchip text-2xl" style="color: var(--blue);"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-2">System 2 — On-Device Edge AI</h3>
+        <p class="text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">
+          Local models running on Snapdragon-class hardware — Gemma 3n and Llama 3.1 8B served over the
+          hospital network — power NotebookLM-style "Study with AI" over student notes and keep triage
+          working with zero internet. Private by design: patient data never leaves the building.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: rgba(10,132,255,0.12); color: var(--blue);">Gemma 3n E4B</span>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: rgba(10,132,255,0.12); color: var(--blue);">Llama 3.1 8B · NPU</span>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: rgba(10,132,255,0.12); color: var(--blue);">Works offline</span>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: rgba(10,132,255,0.12); color: var(--blue);">On-prem privacy</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features (real MEDORA features) -->
+  <section id="features" class="max-w-7xl mx-auto px-6 py-20">
+    <div class="text-center mb-14 anim-fade-up">
+      <h2 class="text-4xl font-black mb-4">Everything the hospital needs</h2>
+      <p class="text-lg max-w-xl mx-auto" style="color: var(--text-secondary);">
+        Real clinical workflows, powered end-to-end by the hybrid AI engine.
+      </p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="glass p-6 hover-lift">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-4" style="background: rgba(255,69,58,0.12);">
+          <i class="fa-solid fa-truck-medical text-lg" style="color: var(--danger);"></i>
+        </div>
+        <h3 class="text-base font-bold mb-2">AI Triage Priority Queue</h3>
+        <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+          Patients ranked by true emergency intensity, never by room tier. Emergency alerts fire only
+          when a report is AI-assessed as critical — every on-duty doctor is notified in seconds.
+        </p>
+      </div>
+      <div class="glass p-6 hover-lift">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-4" style="background: rgba(5,150,105,0.12);">
+          <i class="fa-solid fa-file-waveform text-lg" style="color: var(--primary);"></i>
+        </div>
+        <h3 class="text-base font-bold mb-2">Report Intelligence</h3>
+        <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+          Any medical report becomes a structured breakdown: treatment history, success rates, side
+          effects, drug resistance, comorbidities — framed for doctor, patient, or student.
+        </p>
+      </div>
+      <div class="glass p-6 hover-lift">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-4" style="background: rgba(10,132,255,0.12);">
+          <i class="fa-solid fa-book-open-reader text-lg" style="color: var(--blue);"></i>
+        </div>
+        <h3 class="text-base font-bold mb-2">Live Research Sources</h3>
+        <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+          Real papers and books fetched live from PubMed, Europe PMC, Semantic Scholar and Google
+          Books — merged, deduplicated, and matched to the diagnosis. No fabricated links.
+        </p>
+      </div>
+      <div class="glass p-6 hover-lift">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-4" style="background: rgba(191,90,242,0.12);">
+          <i class="fa-solid fa-graduation-cap text-lg" style="color: var(--purple);"></i>
+        </div>
+        <h3 class="text-base font-bold mb-2">Case-Based Student Learning</h3>
+        <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+          Scan a patient QR to unlock the case: AI teaching summary, study material, and daily/weekly
+          contests generated only from the cases you actually studied — scores exportable to Excel.
+        </p>
+      </div>
+      <div class="glass p-6 hover-lift">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-4" style="background: rgba(255,159,10,0.12);">
+          <i class="fa-solid fa-note-sticky text-lg" style="color: var(--warning);"></i>
+        </div>
+        <h3 class="text-base font-bold mb-2">Study with AI Notes</h3>
+        <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+          NotebookLM-style chat grounded in your own saved notes — answered by the on-device edge
+          model first, so it works even in an offline ward.
+        </p>
+      </div>
+      <div class="glass p-6 hover-lift">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-4" style="background: rgba(0,199,190,0.12);">
+          <i class="fa-solid fa-hospital-user text-lg" style="color: var(--teal);"></i>
+        </div>
+        <h3 class="text-base font-bold mb-2">Hospital-Gated Access</h3>
+        <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+          Doctors register under one of three partner hospitals with auto-assigned Doctor IDs; patients
+          look up their own hospital records and get plain-language AI explanations.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" class="max-w-7xl mx-auto px-6 py-16">
+    <div class="glass-strong p-10 text-center anim-fade-up"
+         style="background: linear-gradient(135deg, rgba(5,150,105,0.06) 0%, rgba(10,132,255,0.06) 100%);">
+      <i class="fa-solid fa-earth-asia text-4xl mx-auto mb-4 block" style="color: var(--primary);"></i>
+      <h2 class="text-3xl font-black mb-4">Built for hospitals that can't afford downtime</h2>
+      <p class="max-w-2xl mx-auto leading-relaxed" style="color: var(--text-secondary);">
+        MEDORA AI connects doctors, patients, and medical students across SRM Medical Hospital,
+        Velammal Medical College, and Dhanalaxmi Srinivasan Medical College. Cloud AI delivers
+        frontier-model accuracy when connected; the on-device system keeps triage, learning, and
+        report analysis running when the network doesn't. Every AI answer is decision support —
+        the final call always belongs to the clinician.
+      </p>
+      <div class="mt-8 flex items-center justify-center gap-4 flex-wrap">
+        <a href="/login" class="px-6 py-3 rounded-xl btn-primary-e inline-block">Sign In to Your Portal</a>
+        <a href="#systems" class="px-6 py-3 rounded-xl border font-semibold transition-colors inline-block"
+           style="border-color: var(--border); color: var(--text-primary);">Learn More</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t py-8" style="border-color: var(--border);">
+    <div class="max-w-7xl mx-auto px-6 flex items-center justify-between flex-wrap gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded-lg flex items-center justify-center text-white" style="background: var(--primary);">
+          <i class="fa-solid fa-stethoscope text-[10px]"></i>
+        </div>
+        <span class="text-sm font-semibold">MEDORA AI</span>
+      </div>
+      <div class="text-xs" style="color: var(--text-secondary);">© 2026 MEDORA AI. Decision support only — not a substitute for professional medical judgment.</div>
+      <div class="flex gap-4">
+        <a href="/login" class="text-xs transition-colors" style="color: var(--text-secondary);">Login</a>
+        <a href="/doctor" class="text-xs transition-colors" style="color: var(--text-secondary);">Doctor Portal</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

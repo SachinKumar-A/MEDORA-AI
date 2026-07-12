@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ role_title }} — MEDORA AI</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/entry.css') }}">
+</head>
+<body>
+  <div class="min-h-screen flex items-center justify-center px-4 py-16">
+    <div class="glass-strong w-full max-w-md p-8 anim-pop">
+
+      <!-- Back -->
+      <a href="/login" class="flex items-center gap-1.5 text-sm transition-colors mb-6" style="color: var(--text-secondary);">
+        <i class="fa-solid fa-arrow-left text-xs"></i> Back
+      </a>
+
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <div class="w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-4 text-2xl"
+             style="background: {{ role_color }}1E;">{{ role_icon }}</div>
+        <h1 class="text-2xl font-black mb-1" id="form-title">{{ role_title }}</h1>
+        <p class="text-sm" style="color: var(--text-secondary);" id="form-subtitle">{{ role_subtitle }}</p>
+      </div>
+
+      <div id="error-box" class="hidden mb-5 p-3.5 rounded-xl text-sm flex items-center gap-2.5"
+           style="background: rgba(255,69,58,0.08); border: 1px solid rgba(255,69,58,0.25); color: var(--danger);">
+        <i class="fa-solid fa-shield-halved shrink-0"></i>
+        <span id="error-text"></span>
+      </div>
+      <div id="success-box" class="hidden mb-5 p-3.5 rounded-xl text-sm flex items-center gap-2.5"
+           style="background: rgba(48,209,88,0.1); border: 1px solid rgba(48,209,88,0.3); color: #1f9d4d;">
+        <i class="fa-solid fa-circle-check shrink-0"></i>
+        <span id="success-text"></span>
+      </div>
+
+      <!-- Form -->
+      <form id="auth-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Email Address</label>
+          <div class="relative">
+            <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" style="color: var(--text-tertiary);"></i>
+            <input type="email" id="email" class="entry-input" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" style="color: var(--text-tertiary);"></i>
+            <input type="password" id="password" class="entry-input pr-10" placeholder="••••••••" autocomplete="current-password" required minlength="8">
+            <button type="button" onclick="togglePass()" class="absolute right-3.5 top-1/2 -translate-y-1/2 transition-colors" style="color: var(--text-tertiary); background: none; border: none; cursor: pointer;">
+              <i class="fa-solid fa-eye text-sm" id="eye-icon"></i>
+            </button>
+          </div>
+          <p class="text-[11px] mt-1.5 hidden" id="pass-hint" style="color: var(--text-tertiary);">Minimum 8 characters.</p>
+        </div>
+
+        <button type="submit" id="submit-btn" class="w-full py-3.5 rounded-2xl text-white font-semibold text-sm btn-primary-e"
+                style="background: {{ role_color }};">
+          Sign In to {{ role_name }} Portal
+        </button>
+      </form>
+
+      <p class="text-center text-xs mt-6" style="color: var(--text-tertiary);">
+        <span id="toggle-label">New here?</span>
+        <button onclick="toggleMode()" class="font-semibold" style="color: {{ role_color }}; background: none; border: none; cursor: pointer;" id="toggle-btn">
+          Create a {{ role_name|lower }} account
+        </button>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const ROLE = "{{ role_key }}";
+    const ROLE_NAME = "{{ role_name }}";
+    let mode = 'login';
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+    function togglePass() {
+      const input = document.getElementById('password');
+      const icon = document.getElementById('eye-icon');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      icon.className = show ? 'fa-solid fa-eye-slash text-sm' : 'fa-solid fa-eye text-sm';
+    }
+
+    function toggleMode() {
+      mode = mode === 'login' ? 'register' : 'login';
+      const isLogin = mode === 'login';
+      document.getElementById('form-title').textContent = isLogin ? '{{ role_title }}' : ROLE_NAME + ' Registration';
+      document.getElementById('form-subtitle').textContent = isLogin ? '{{ role_subtitle }}' : 'Create your ' + ROLE_NAME.toLowerCase() + ' account';
+      document.getElementById('submit-btn').textContent = isLogin ? 'Sign In to ' + ROLE_NAME + ' Portal' : 'Create Account';
+      document.getElementById('toggle-label').textContent = isLogin ? 'New here?' : 'Already registered?';
+      document.getElementById('toggle-btn').textContent = isLogin ? 'Create a ' + ROLE_NAME.toLowerCase() + ' account' : 'Back to sign in';
+      document.getElementById('pass-hint').classList.toggle('hidden', isLogin);
+      hideMsgs();
+    }
+
+    function hideMsgs() {
+      document.getElementById('error-box').classList.add('hidden');
+      document.getElementById('success-box').classList.add('hidden');
+    }
+    function showError(msg) {
+      hideMsgs();
+      document.getElementById('error-text').textContent = msg;
+      document.getElementById('error-box').classList.remove('hidden');
+    }
+    function showSuccess(msg) {
+      hideMsgs();
+      document.getElementById('success-text').textContent = msg;
+      document.getElementById('success-box').classList.remove('hidden');
+    }
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideMsgs();
+      const btn = document.getElementById('submit-btn');
+      const original = btn.textContent;
+      btn.textContent = mode === 'login' ? 'Securing connection…' : 'Registering…';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(mode === 'login' ? '/auth/login' : '/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+          body: JSON.stringify({
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value,
+            role: ROLE
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+
+        if (mode === 'login') {
+          window.location.href = data.redirect || '/app';
+        } else {
+          showSuccess('Account created! Sign in below with your new credentials.');
+          toggleMode();
+        }
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        btn.textContent = original;
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

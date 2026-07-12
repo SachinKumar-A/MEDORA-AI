@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard | MEDORA AI{% endblock %}
+{% block page_title %}Wellness Overview{% endblock %}
+{% block page_subtitle %}Your latest AI-powered health metrics{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Left Column: Metrics & Actions -->
+    <div class="lg:col-span-2 space-y-6">
+        
+        <!-- Action Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass-card flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-semibold mb-2"><i class="fa-solid fa-arrows-rotate text-blue-400 mr-2"></i>Sync Wearables</h3>
+                    <p class="text-sm text-slate-400 mb-4">Pull the latest 7-day metrics from your connected devices to generate an AI wellness report.</p>
+                </div>
+                <button id="fetch-metrics-btn" class="btn-primary w-full">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> Generate AI Report
+                </button>
+            </div>
+            
+            <div class="glass-card flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-semibold mb-2"><i class="fa-solid fa-hospital-user text-purple-400 mr-2"></i>Request Doctor Access</h3>
+                    <p class="text-sm text-slate-400 mb-4">Ask a listed doctor (e.g. DOC001) to review your generated AI report. Generate a report first.</p>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="doctor-id-input" placeholder="Doctor ID (e.g. DOC001)" class="glass-input flex-1" />
+                    <button id="grant-access-btn" class="btn-secondary">Request</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Understand My Hospital Report -->
+        <div class="glass-card">
+            <h3 class="text-lg font-semibold mb-2"><i class="fa-solid fa-file-waveform text-emerald-400 mr-2"></i>Understand My Hospital Report</h3>
+            <p class="text-sm text-slate-400 mb-4">Look up your hospital medical record to get a plain-language AI breakdown of your treatment history, medication success rate, side effects, and study material about your condition.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input type="text" id="report-personal-id-input" placeholder="Personal ID (e.g. PAT001)" class="glass-input" />
+                <input type="text" id="report-hospital-input" placeholder="Hospital ID or Name" class="glass-input" />
+                <button id="lookup-report-btn" class="btn-primary">
+                    <i class="fa-solid fa-magnifying-glass"></i> Look Up Report
+                </button>
+            </div>
+        </div>
+
+        <!-- Report Insights (Hidden until looked up) -->
+        <div id="insights-card" class="glass-card hidden">
+            <div class="flex-between mb-4">
+                <h3 class="text-xl font-bold" id="insights-title">Report Insights</h3>
+                <span class="badge badge-low" id="insights-diagnosis-badge">--</span>
+            </div>
+
+            <div class="glass-panel bg-slate-800/50 border-emerald-500/30 mb-4">
+                <h4 class="text-sm font-semibold text-emerald-300 mb-3 uppercase tracking-wider"><i class="fa-solid fa-notes-medical mr-2"></i>Deep Analysis</h4>
+                <dl class="text-sm leading-relaxed space-y-3" id="insights-analysis">
+                    <!-- populated via js: treatmentHistory, treatmentSuccessRate, diseaseVsNormal,
+                         patientImpact, sideEffects, resistanceOrPriorFailures, comorbiditiesAndPolypharmacy -->
+                </dl>
+                <p class="text-xs text-slate-500 mt-3" id="insights-disclaimer"></p>
+            </div>
+
+            <div class="glass-panel bg-slate-800/50 border-blue-500/30">
+                <h4 class="text-sm font-semibold text-blue-300 mb-3 uppercase tracking-wider"><i class="fa-solid fa-book-open mr-2"></i>Study Material</h4>
+                <p id="insights-study-summary" class="text-sm leading-relaxed mb-4">--</p>
+
+                <div class="mb-4">
+                    <h5 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Research Papers</h5>
+                    <ul id="insights-papers" class="text-sm space-y-1 list-none pl-0"></ul>
+                </div>
+                <div class="mb-4">
+                    <h5 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Books &amp; E-Books</h5>
+                    <ul id="insights-books" class="text-sm space-y-1 list-none pl-0"></ul>
+                </div>
+                <div>
+                    <h5 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Videos</h5>
+                    <ul id="insights-videos" class="text-sm space-y-1 list-none pl-0"></ul>
+                    <p id="insights-videos-note" class="text-xs text-slate-500 hidden"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Dashboard (Hidden until fetched) -->
+        <div id="dashboard-content" class="glass-card hidden">
+            <div class="flex-between mb-6">
+                <h3 class="text-xl font-bold">Metrics Snapshot</h3>
+                <span id="risk-badge" class="badge badge-low">LOW RISK</span>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                <div class="glass-panel text-center">
+                    <i class="fa-solid fa-heart-pulse text-red-400 text-xl mb-2"></i>
+                    <p class="text-2xl font-bold" id="val-hr">--</p>
+                    <p class="text-xs text-slate-400 uppercase tracking-wider">Resting HR</p>
+                </div>
+                <div class="glass-panel text-center">
+                    <i class="fa-solid fa-moon text-indigo-400 text-xl mb-2"></i>
+                    <p class="text-2xl font-bold" id="val-sleep">--</p>
+                    <p class="text-xs text-slate-400 uppercase tracking-wider">Sleep</p>
+                </div>
+                <div class="glass-panel text-center">
+                    <i class="fa-solid fa-shoe-prints text-green-400 text-xl mb-2"></i>
+                    <p class="text-2xl font-bold" id="val-steps">--</p>
+                    <p class="text-xs text-slate-400 uppercase tracking-wider">Steps</p>
+                </div>
+                <div class="glass-panel text-center">
+                    <i class="fa-solid fa-droplet text-blue-400 text-xl mb-2"></i>
+                    <p class="text-2xl font-bold" id="val-glucose">--</p>
+                    <p class="text-xs text-slate-400 uppercase tracking-wider">Glucose</p>
+                </div>
+            </div>
+
+            <div class="glass-panel bg-slate-800/50 border-blue-500/30">
+                <h4 class="text-sm font-semibold text-blue-300 mb-2 uppercase tracking-wider"><i class="fa-solid fa-robot mr-2"></i>AI Analysis</h4>
+                <p id="ai-summary" class="text-sm leading-relaxed mb-4">No data generated yet.</p>
+                <div class="flex gap-2 text-xs text-slate-400">
+                    <i class="fa-solid fa-bolt text-yellow-500"></i>
+                    <span id="ai-source-label">Powered by AI Router</span>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h4 class="text-sm font-semibold mb-2 text-slate-300">Action Plan</h4>
+                <ul id="ai-recommendations" class="list-disc pl-5 text-sm text-slate-400 space-y-1">
+                    <!-- populated via js -->
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Right Column: AI Consult Chat -->
+    <div class="glass-card flex flex-col h-[600px]">
+        <h3 class="text-lg font-bold mb-4 border-b border-white/10 pb-4"><i class="fa-regular fa-comments text-blue-400 mr-2"></i>Tele-Consult AI</h3>
+        
+        <div id="chat-messages" class="chat-container flex-1 mb-4">
+            <div class="chat-bubble ai">
+                Hello! I am your AI assistant. Do you have any questions about your latest wellness report?
+            </div>
+        </div>
+
+        <div class="flex gap-2">
+            <input type="text" id="chat-input" placeholder="Type your message..." class="glass-input flex-1" onkeypress="if(event.key === 'Enter') sendChatMessage()" />
+            <button onclick="sendChatMessage()" class="w-12 h-10 rounded-lg bg-blue-500 hover:bg-blue-600 text-white flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentPublicId = null;
+    
+    // 1. Fetch Metrics
+    document.getElementById('fetch-metrics-btn').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch('/api/prototype/public/generate-report', { method: 'POST' });
+            const data = await res.json();
+            
+            if (res.ok) {
+                document.getElementById('dashboard-content').classList.remove('hidden');
+                currentPublicId = data.publicId; // Store it for the chat!
+                
+                // Populate metrics
+                const m = data.metrics;
+                document.getElementById('val-hr').innerText = m.restingHeartRate + ' bpm';
+                document.getElementById('val-sleep').innerText = m.sleepHours + ' h';
+                document.getElementById('val-steps').innerText = m.stepsPerDay;
+                document.getElementById('val-glucose').innerText = m.fastingGlucose + ' mg/dL';
+                
+                // Populate AI (route returns the AI report under the "report" key)
+                document.getElementById('ai-summary').innerText = data.report.summary;
+                document.getElementById('ai-source-label').innerText = "Powered by " + data.report.aiSource;
+
+                // Populate Badge
+                const badge = document.getElementById('risk-badge');
+                const level = (data.report.riskLevel || 'LOW').toLowerCase();
+                badge.className = `badge badge-${level} pulse-${level}`;
+                badge.innerText = level.toUpperCase() + ' RISK';
+
+                // Populate recommendations
+                const list = document.getElementById('ai-recommendations');
+                list.innerHTML = '';
+                (data.report.recommendations || []).forEach(r => {
+                    const li = document.createElement('li');
+                    li.innerText = r;
+                    list.appendChild(li);
+                });
+            } else {
+                alert(data.error || "Failed to generate report");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Network error.");
+        } finally {
+            btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Generate AI Report';
+            btn.disabled = false;
+        }
+    });
+
+    // 1b. Look Up Hospital Report + AI Insights
+    document.getElementById('lookup-report-btn').addEventListener('click', async (e) => {
+        const personalId = document.getElementById('report-personal-id-input').value.trim();
+        const hospitalInput = document.getElementById('report-hospital-input').value.trim();
+        if (!personalId) return alert("Enter your Personal ID");
+
+        const btn = e.target.closest('button');
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Looking up...';
+        btn.disabled = true;
+
+        try {
+            const looksLikeId = /^[A-Za-z]{2,6}\d+$/.test(hospitalInput);
+            const res = await fetch('/api/prototype/public/hospital-report', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    personalId,
+                    hospitalId: looksLikeId ? hospitalInput : '',
+                    hospitalName: looksLikeId ? '' : hospitalInput,
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Report not found');
+            renderReportInsights(data);
+        } catch (err) {
+            alert(err.message || "Failed to look up report.");
+        } finally {
+            btn.innerHTML = originalHtml;
+            btn.disabled = false;
+        }
+    });
+
+    function renderReportInsights(data) {
+        const card = document.getElementById('insights-card');
+        card.classList.remove('hidden');
+        document.getElementById('insights-title').innerText = `${data.patientName || 'Patient'}'s Report`;
+        document.getElementById('insights-diagnosis-badge').innerText = data.diagnosis || 'N/A';
+
+        const ri = data.reportIntelligence || {};
+        const a = ri.analysis || {};
+        const fields = [
+            ['Treatment History', a.treatmentHistory],
+            ['Treatment Success Rate', a.treatmentSuccessRate],
+            ['How This Differs From Normal', a.diseaseVsNormal],
+            ['Impact On You', a.patientImpact],
+            ['Side Effects', Array.isArray(a.sideEffects) ? a.sideEffects.join(', ') : a.sideEffects],
+            ['Resistance / Prior Treatment Failures', a.resistanceOrPriorFailures],
+            ['Other Conditions & Medications', a.comorbiditiesAndPolypharmacy],
+        ];
+        const dl = document.getElementById('insights-analysis');
+        dl.innerHTML = '';
+        fields.forEach(([label, value]) => {
+            if (!value) return;
+            const wrap = document.createElement('div');
+            wrap.innerHTML = `<dt class="text-xs font-semibold text-slate-400 uppercase tracking-wider">${label}</dt><dd class="text-slate-200">${value}</dd>`;
+            dl.appendChild(wrap);
+        });
+        document.getElementById('insights-disclaimer').innerText = a.disclaimer || '';
+
+        const sm = ri.studyMaterial || {};
+        document.getElementById('insights-study-summary').innerText = sm.studySummary || 'No study summary available.';
+
+        const papersList = document.getElementById('insights-papers');
+        papersList.innerHTML = (sm.papers || []).map(p =>
+            `<li><a href="${p.url}" target="_blank" rel="noopener" class="text-blue-400 hover:underline">${p.title}</a>${p.journal ? ` <span class="text-slate-500">- ${p.journal}</span>` : ''}</li>`
+        ).join('') || '<li class="text-slate-500">No papers found.</li>';
+
+        const booksList = document.getElementById('insights-books');
+        booksList.innerHTML = (sm.books || []).map(b =>
+            b.url
+                ? `<li><a href="${b.url}" target="_blank" rel="noopener" class="text-blue-400 hover:underline">${b.title}</a>${b.authors ? ` <span class="text-slate-500">- ${b.authors}</span>` : ''}</li>`
+                : `<li>${b.title} <span class="text-slate-500 text-xs">(AI suggested)</span></li>`
+        ).join('') || '<li class="text-slate-500">No books found.</li>';
+
+        const videosList = document.getElementById('insights-videos');
+        const videosNote = document.getElementById('insights-videos-note');
+        if (sm.videos && sm.videos.length) {
+            videosNote.classList.add('hidden');
+            videosList.innerHTML = sm.videos.map(v =>
+                `<li><a href="${v.url}" target="_blank" rel="noopener" class="text-blue-400 hover:underline">${v.title}</a></li>`
+            ).join('');
+        } else {
+            videosList.innerHTML = '';
+            videosNote.textContent = sm.videosNote || 'Video search not available.';
+            videosNote.classList.remove('hidden');
+        }
+
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // 2. Request Doctor Access (creates a real AccessRequest the doctor can grant)
+    document.getElementById('grant-access-btn').addEventListener('click', async (e) => {
+        const did = document.getElementById('doctor-id-input').value.trim().toUpperCase();
+        if (!did) return alert("Enter a Doctor ID (e.g. DOC001)");
+        if (!currentPublicId) return alert("Generate an AI Report first — the doctor reviews that report.");
+
+        const btn = e.target;
+        btn.innerText = "Processing...";
+        btn.disabled = true;
+
+        const res = await fetch('/api/prototype/public/request-access', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ publicId: currentPublicId, doctorId: did })
+        });
+        const data = await res.json();
+
+        btn.innerText = "Request";
+        btn.disabled = false;
+
+        if (res.ok) {
+            alert(`Request ${data.requestId} sent to ${data.doctorName}. Status: PENDING doctor approval.`);
+        } else {
+            alert(data.error || "Failed to request access");
+        }
+    });
+
+    // 3. Chat
+    async function sendChatMessage() {
+        if (!currentPublicId) return alert("Please generate an AI Report first to establish a session.");
+        
+        const input = document.getElementById('chat-input');
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        const container = document.getElementById('chat-messages');
+        
+        // Add User message
+        const userDiv = document.createElement('div');
+        userDiv.className = "chat-bubble user";
+        userDiv.innerText = msg;
+        container.appendChild(userDiv);
+        input.value = "";
+        
+        // Scroll to bottom
+        container.scrollTop = container.scrollHeight;
+
+        // Fetch AI reply
+        const res = await fetch('/api/prototype/public/online-chat', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ publicId: currentPublicId, message: msg, diagnosis: "General Checkup" })
+        });
+        const data = await res.json();
+
+        // Add AI message
+        const aiDiv = document.createElement('div');
+        aiDiv.className = "chat-bubble ai";
+        if (res.ok) {
+            aiDiv.innerHTML = `<strong>${data.source}</strong><br/>${data.reply}`;
+        } else {
+            aiDiv.innerText = "Error: " + (data.error || "Failed to get reply");
+            aiDiv.classList.add("text-red-400");
+        }
+        container.appendChild(aiDiv);
+        container.scrollTop = container.scrollHeight;
+    }
+</script>
+{% endblock %}
