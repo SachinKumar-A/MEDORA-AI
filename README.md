@@ -6,7 +6,7 @@
 
 *Learn from real cases. Support real decisions. Works online and offline.*
 
-Built for the **Qualcomm Edge AI Developer Hackathon**
+
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 ![Flask](https://img.shields.io/badge/flask-3.x-black.svg)
