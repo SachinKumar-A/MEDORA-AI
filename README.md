@@ -194,6 +194,6 @@ MEDORA AI is a hackathon prototype for **education and demonstration**. It is **
 
 <div align="center">
 
-**MEDORA AI** · Built for the Qualcomm Edge AI Developer Hackathon · © 2026
+**MEDORA AI** · © 2026
 
 </div>
